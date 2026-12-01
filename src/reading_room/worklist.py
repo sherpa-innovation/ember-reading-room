@@ -47,3 +47,17 @@ def claim(study: Study, radiologist: str, now: datetime) -> Study:
     if study.claimed(now) and study.claimed_by != radiologist:
         raise ValueError(f"{study.accession} is being read by {study.claimed_by}")
     return replace(study, claimed_by=radiologist, claimed_at=now)
+
+
+def release(study: Study, radiologist: str, now: datetime) -> Study:
+    """The study, no longer claimed, if `radiologist` holds its current, live claim.
+
+    Returns the study unchanged if it isn't claimed, or its claim has timed out. Refused while
+    another radiologist holds a live claim.
+    """
+
+    if not study.claimed(now):
+        return study
+    if study.claimed_by != radiologist:
+        raise ValueError(f"{study.accession} is being read by {study.claimed_by}")
+    return replace(study, claimed_by=None, claimed_at=None)
